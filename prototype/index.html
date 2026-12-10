@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafeRoute – Incident Reporting Prototype</title>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a><header><div><b>SafeRoute</b><small>academic prototype</small></div>
+<div id="auth" style="display:flex;gap:10px;align-items:center"></div><div class="tools"><button class="btn alt" onclick="setLang('en')" aria-label="English">EN</button><button class="btn alt" onclick="setLang('ko')" aria-label="한국어">한국어</button><button class="btn alt" id="themeBtn" onclick="setTheme()">Theme: Auto</button></div></header>
+<div class="warn">SafeRoute is an academic prototype, not an emergency dispatch service. In a real emergency, contact your official emergency number. All data here is fictional and stays in your browser.</div>
+<nav id="nav"></nav><main id="main" tabindex="-1"></main><div id="toast" role="status" aria-live="polite" hidden></div>
+<footer>Prototype login: accounts and password hashes live only in this browser, so this is not real security. Server-side checks from the spec are simulated in the service functions. <button onclick="resetAll()">Reset demo data</button></footer>
+<script src="js/data.js"></script>
+<script src="js/workflow.js"></script>
+<script src="js/services.js"></script>
+<script src="js/map.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/views.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+</body></html>
