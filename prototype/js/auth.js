@@ -1,0 +1,14 @@
+/* SafeRoute prototype – login / sign-up / log out (prototype only: hashes live in the browser)
+   Classic script (shared globals); loaded in order from index.html. */
+const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('saferoute:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+let mode='login',aerr='';
+async function boot(){try{if(S.users.some(u=>!u.h)){const h=await sha('Demo#1234');S.users.forEach(u=>{if(!u.h)u.h=h});save()}}catch(e){}render()}
+function authBar(){const u=me();$('#auth').innerHTML=u?`<span>${esc(u.name)} <span class="b">${u.role}</span></span><button class="btn alt" style="margin:0" onclick="logout()">Log out</button>`:''}
+function authHTML(){const L=mode==='login',D=[['Resident','resident@demo.test'],['Operator','operator@demo.test'],['Supervisor','supervisor@demo.test'],['Fire & Rescue unit','unit@demo.test'],['Campus Security unit','unit2@demo.test'],['Medical Response unit','unit3@demo.test'],['Admin','admin@demo.test']];
+ return`<div class="card" style="max-width:420px;margin:20px auto"><h2>${L?'Log in':'Create a resident account'}</h2>${L?'':'<label for="an">Full name</label><input id="an" autocomplete="name">'}<label for="ae">Email</label><input id="ae" type="email" autocomplete="email"><label for="ap2">Password${L?'':' (8+ characters)'}</label><input id="ap2" type="password" autocomplete="${L?'current-password':'new-password'}" onkeydown="if(event.key==='Enter')doAuth()">${L?'':'<label for="ap3">Confirm password</label><input id="ap3" type="password" autocomplete="new-password">'}<div class="err" role="alert">${esc(aerr)}</div><button class="btn" onclick="doAuth()">${L?'Log in':'Sign up'}</button><button class="btn alt" onclick="mode='${L?'signup':'login'}';aerr='';render()">${L?'Create an account':'I already have an account'}</button>${L?`<h3>Demo accounts <span class="mut">(password Demo#1234)</span></h3>${D.map(d=>`<button class="btn alt" onclick="fill('${d[1]}')">${d[0]}</button>`).join('')}`:''}</div>`}
+function fill(e){$('#ae').value=e;$('#ap2').value='Demo#1234'}
+async function doAuth(){const e=$('#ae').value.trim().toLowerCase(),p=$('#ap2').value;aerr='';
+ if(mode==='login'){const u=S.users.find(x=>x.email===e);if(!u||u.h!==await sha(p))aerr='Invalid email or password.';else{S.me=u.id;view=null;sel=null;save()}}
+ else{const n=$('#an').value.trim();if(!n||!/^\S+@\S+\.\S+$/.test(e))aerr='Enter your name and a valid email.';else if(p.length<8)aerr='Password must be at least 8 characters.';else if(p!==$('#ap3').value)aerr='Passwords do not match.';else if(S.users.some(x=>x.email===e))aerr='That email is already registered.';else{const u={id:Date.now(),name:n,email:e,role:'resident',h:await sha(p)};S.users.push(u);S.me=u.id;view=null;save();toast('Account created. Welcome, '+n+'!')}}
+ render()}
+function logout(){S.me=null;view=null;sel=null;mode='login';save();render()}
