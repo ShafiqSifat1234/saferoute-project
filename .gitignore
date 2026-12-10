@@ -1,0 +1,14 @@
+# secrets and local config (never commit these)
+php-version/config.php
+.env
+*.pem
+
+# dependencies and build output
+php-version/vendor/
+node_modules/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
