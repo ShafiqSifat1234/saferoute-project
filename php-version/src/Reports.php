@@ -49,10 +49,20 @@ final class Reports {
     public static function move(array $u, int $id, string $to): bool {
         $r = self::find($u, $id);
         if (!$r || !Workflow::canMove($u['role'], $r['status'], $to, self::canSee($u, $r))) return false;   // (T-03)
-        db()->prepare('UPDATE incident_reports SET status=? WHERE id=?')->execute([$to, $id]);
-        self::audit($id, (int)$u['id'], $r['status'], $to, "Status: {$r['status']} → $to");
-        self::notify($id, (int)$r['user_id'], "{$r['ref']} is now $to.");
-        return true;
+        $pdo = db(); $pdo->beginTransaction();
+        try {
+            // Change the status only if it is still the one we checked; otherwise another request moved it first.
+            $s = $pdo->prepare('UPDATE incident_reports SET status=? WHERE id=? AND status=?');
+            $s->execute([$to, $id, $r['status']]);
+            if ($s->rowCount() !== 1) { $pdo->rollBack(); return false; }
+            self::audit($id, (int)$u['id'], $r['status'], $to, "Status: {$r['status']} → $to");
+            self::notify($id, (int)$r['user_id'], "{$r['ref']} is now $to.");
+            $pdo->commit();
+            return true;
+        } catch (Throwable $t) {
+            if ($pdo->inTransaction()) $pdo->rollBack();   // status and history change together or not at all (NFR-06)
+            throw $t;
+        }
     }
     public static function assign(array $u, int $id, int $unitId, string $priority): bool {
         $r = self::find($u, $id);
